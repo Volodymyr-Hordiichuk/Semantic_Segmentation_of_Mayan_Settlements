@@ -1,0 +1,10 @@
+srun --partition=dgx --cpus-per-task=20 --gres=shard:15 --time=03:00:00 --pty bash
+conda activate ailab
+cd ~/1
+python train_deeplab.py
+
+
+
+
+
+watch -n 1 nvidia-smi

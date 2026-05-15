@@ -1,0 +1,76 @@
+project:
+  seed: 42
+  device: auto
+
+paths:
+  images_dir: Data_next/X
+  masks_dir: Data_next/Y
+  output_root: runs
+
+model:
+  #  deeplabv3_resnet50
+  #  deeplabv3_resnet101
+  #  fcn_resnet50
+  #  fcn_resnet101
+  #  lraspp_mobilenet_v3_large
+  #  unet:
+  # unet_smp
+  name: deeplabv3_resnet50
+  pretrained_backbone: true
+  num_classes: 1
+
+data:
+  # resize_mode:
+  #  square: resize na image_size x image_size (povodny sposob)
+  #  native: bez resize 
+  #  custom: resize na target_height x target_width
+  resize_mode: square
+  image_size: 512
+  # Pouziva sa len pri resize_mode=custom
+  target_height: 768
+  target_width: 1024
+  # target_height: 576
+  # target_width: 768
+
+  num_workers: 4
+  pin_memory: true
+  split:
+    train: 0.7
+    val: 0.15
+    test: 0.15
+  stratify:
+    enabled: true
+    bins: 8
+
+train:
+  epochs: 100
+  batch_size: 4
+  # Vyber loss funkcie:
+  #  bce: klasicky BCEWithLogitsLoss (stabilny baseline)
+  #  dice: cisty Dice loss (fokus na prekryv)
+  #  bce_dice: kombinacia BCE + Dice (casto najlepsie pre fog/cloud)
+  loss_name: bce
+  use_amp: true
+  amp_dtype: fp16   # or bf16
+  # Vahy sa pouziju len pre bce_dice
+  bce_weight: 0.5
+  dice_weight: 0.5
+  # pos_weight: vah pre pozitivny class v BCE (pri silnom disbalancii)
+  # napr. 16, 24, 32 or null
+  pos_weight: 24
+  save_split_data: false
+  save_test_samples: true
+  learning_rate: 0.0001
+  weight_decay: 0.00001
+  early_stopping_patience: 15
+  # Podla akej metriky zastavit trening: iou alebo dice
+  early_stopping_metric: dice
+  min_delta: 0.0001
+
+mask:
+  # suffix: ako sa vola maska ku obrazku
+  # Napr. image MSG...png > maska MSG..._ann.png
+  suffix: _ann
+  # threshold: prah pre prevod pravdepodobnosti na binarnu masku
+  # 0.5 = pixel > 0.5 ide do triedy "target", inak background
+  threshold: 0.5
